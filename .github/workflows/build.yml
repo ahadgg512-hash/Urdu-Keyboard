@@ -1,0 +1,23 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+      - run: |
+          unzip -q UrduBigKeys.zip
+          mkdir -p UrduBigKeys/app/src/main/res/font
+          curl -fL -o UrduBigKeys/app/src/main/res/font/noto_nastaliq_urdu.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf"
+          gradle -p UrduBigKeys assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          path: UrduBigKeys/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
